@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Newsroom | Hot & Breaking News Wire</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header / Nav -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand-logo" onclick="selectCategory('TOP')">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">AI <span>Newsroom</span></div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-item active" data-category="TOP">🔥 Hot & Breaking</button>
+        <button class="nav-item" data-category="WORLD">World</button>
+        <button class="nav-item" data-category="TECHNOLOGY">Technology</button>
+        <button class="nav-item" data-category="BUSINESS">Business</button>
+        <button class="nav-item" data-category="SCIENCE">Science</button>
+        <button class="nav-item" data-category="HEALTH">Health</button>
+        <!-- Bookmark / Saved Stories Tab -->
+        <button class="nav-item nav-saved" id="savedNavBtn" data-category="SAVED">
+          🔖 Saved (<span id="savedCount">0</span>)
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="countrySelect" class="country-dropdown">
+          <option value="BD" selected>🇧🇩 Bangladesh (বাংলা)</option>
+          <option value="PK">🇵🇰 Pakistan (اردو)</option>
+          <option value="SA">🇸🇦 Saudi Arabia (العربية)</option>
+          <option value="AE">🇦🇪 UAE (العربية)</option>
+          <option value="IN">🇮🇳 India (हिन्दी)</option>
+          <option value="US">🇺🇸 United States</option>
+          <option value="GB">🇬🇧 United Kingdom</option>
+          <option value="CA">🇨🇦 Canada</option>
+          <option value="DE">🇩🇪 Germany (Deutsch)</option>
+          <option value="FR">🇫🇷 France (Français)</option>
+        </select>
+        <button class="btn-primary" onclick="openSubscribeModal()">Subscribe ✉️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Breaking News Ticker Bar -->
+  <div class="ticker-wrap">
+    <div class="ticker-badge">🔴 LIVE WIRE</div>
+    <div class="ticker-track" id="tickerTrack">
+      <span class="ticker-item">Connecting to real-time global news wire...</span>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <div class="hero-badge">⚡ Real-Time Intelligence & Audio Wire</div>
+      <h1 class="hero-title">Live & <span class="gradient-text">Breaking News.</span></h1>
+      <p class="hero-subtitle">High-priority breaking developments and trending stories, summarized and narrated by AI.</p>
+      
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search breaking stories, live events, crises, markets..." />
+        <button class="btn-search" id="searchBtn">Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Feed Section -->
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h2 id="currentCategoryTitle" class="section-title">🔥 Live Breaking Wire</h2>
+        <p class="section-subtitle" id="currentCategorySubtitle">Freshest trending headlines, prioritized by urgency and relevance</p>
+      </div>
+      <button class="btn-secondary" onclick="refreshCurrentView()">🔄 Live Refresh</button>
+    </div>
+
+    <!-- News Grid -->
+    <div id="newsGrid" class="news-grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </main>
+
+    <!-- Subscription Modal with Category Selection -->
+  <div id="subscribeModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚡ Personalize Your AI News Digest</h3>
+        <button class="close-btn" onclick="closeSubscribeModal()">&times;</button>
+      </div>
+      <form id="subscribeForm" onsubmit="handleSubscribe(event)">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="subName" placeholder="John Doe" required />
+        </div>
+        <div class="form-group">
+          <label>Your Gmail Address</label>
+          <input type="email" id="subEmail" placeholder="yourname@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label>Preferred Country / Language</label>
+          <select id="subCountry">
+            <option value="BD">🇧🇩 Bangladesh (বাংলা)</option>
+            <option value="PK">🇵🇰 Pakistan (اردو)</option>
+            <option value="SA">🇸🇦 Saudi Arabia (العربية)</option>
+            <option value="US">🇺🇸 United States</option>
+            <option value="GB">🇬🇧 United Kingdom</option>
+            <option value="IN">🇮🇳 India (हिन्दी)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Select What News You Want To Receive:</label>
+          <div class="interests-pills">
+            <label><input type="checkbox" name="interest" value="TECHNOLOGY" checked> 💻 Technology</label>
+            <label><input type="checkbox" name="interest" value="BUSINESS" checked> 📈 Business</label>
+            <label><input type="checkbox" name="interest" value="WORLD" checked> 🌍 World News</label>
+            <label><input type="checkbox" name="interest" value="SPORTS"> ⚽ Sports</label>
+            <label><input type="checkbox" name="interest" value="SCIENCE"> 🧪 Science</label>
+            <label><input type="checkbox" name="interest" value="HEALTH"> 🩺 Health</label>
+          </div>
+        </div>
+        <button type="submit" id="subSubmitBtn" class="btn-primary btn-block">
+          Activate & Send My AI Briefing ✉️
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 <strong>AI Newsroom</strong>. Live Hot & Breaking Intelligence Wire with AI Audio Narration.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
