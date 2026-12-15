@@ -1,33 +1,73 @@
 const nodemailer = require('nodemailer');
 
-// Cloud-optimized Gmail dispatcher with short connection timeouts
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
-  },
-  connectionTimeout: 10000,
-  greetingTimeout: 10000,
-  socketTimeout: 15000
-});
-
-transporter.verify((error) => {
-  if (error) {
-    console.warn('⚠️ Nodemailer cloud verification note:', error.message);
-  } else {
-    console.log('✉️ Nodemailer Gmail Dispatcher active and ready.');
-  }
-});
-
 const getBaseUrl = () => process.env.RENDER_EXTERNAL_URL || 'https://ai-newsroom-eh8n.onrender.com';
 
 /**
- * 🔴 Send Immediate Breaking / Hot News Alert Email
+ * Universal Cloud Email Dispatcher
+ */
+async function dispatchEmail({ to, subject, html }) {
+  // Method 1: Resend Cloud HTTPS API (Bypasses Render cloud firewall)
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: 'AI Newsroom <onboarding@resend.dev>',
+          to: [to.trim()],
+          subject,
+          html
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        console.error('❌ Resend API response error:', JSON.stringify(data));
+        return false;
+      }
+      console.log(`✅ Email successfully delivered to ${to} via HTTPS API!`);
+      return true;
+    } catch (apiErr) {
+      console.error('Resend HTTPS fetch error:', apiErr.message);
+    }
+  }
+
+  // Method 2: Nodemailer fallback
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS
+        },
+        connectionTimeout: 5000
+      });
+
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM || `"AI Newsroom" <${process.env.SMTP_USER}>`,
+        to,
+        subject,
+        html
+      });
+      console.log(`✉️ Email dispatched via SMTP to ${to}`);
+      return true;
+    } catch (smtpErr) {
+      console.warn('SMTP Dispatch note (cloud timeout):', smtpErr.message);
+    }
+  }
+
+  console.warn('⚠️ No active email dispatcher configured.');
+  return false;
+}
+
+/**
+ * 🔴 Continuous Breaking News Alert Email
  */
 async function sendBreakingAlertEmail(user, article, categoryName) {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
-
   const unsubscribeUrl = `${getBaseUrl()}/api/users/unsubscribe?email=${encodeURIComponent(user.email)}`;
   const summaryText = article.summary ? article.summary.overview : article.snippet;
   const takeaways = (article.summary && article.summary.keyTakeaways) ? article.summary.keyTakeaways : [];
@@ -45,7 +85,6 @@ async function sendBreakingAlertEmail(user, article, categoryName) {
         <tr>
           <td align="center">
             <table role="presentation" width="100%" style="max-width: 600px; margin: 0 auto; background: #0c1222; border: 1px solid #dc2626; border-radius: 14px; overflow: hidden;">
-              <!-- Red Breaking Banner -->
               <tr>
                 <td style="background: linear-gradient(90deg, #b91c1c, #ef4444); padding: 14px 24px; text-align: center;">
                   <span style="color: #ffffff; font-weight: 800; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;">
@@ -53,7 +92,6 @@ async function sendBreakingAlertEmail(user, article, categoryName) {
                   </span>
                 </td>
               </tr>
-              <!-- Story Content -->
               <tr>
                 <td style="padding: 24px;">
                   ${article.imageUrl ? `<img src="${article.imageUrl}" alt="News Image" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 16px; display: block;" />` : ''}
@@ -85,12 +123,11 @@ async function sendBreakingAlertEmail(user, article, categoryName) {
                     </a>
                   </div>
 
-                  <!-- Unsubscribe Option -->
                   <div style="border-top: 1px solid #1e293b; margin-top: 28px; padding-top: 16px; text-align: center; color: #64748b; font-size: 11px;">
-                    <p style="margin: 0 0 6px 0;">Sent instantly to ${user.email} based on your selected interests.</p>
+                    <p style="margin: 0 0 6px 0;">Delivered continuously to ${user.email} based on your preferences.</p>
                     <p style="margin: 0;">
-                      <a href="${unsubscribeUrl}" target="_blank" style="color: #f87171; text-decoration: underline;">
-                        Click here to Unsubscribe from alerts
+                      <a href="${unsubscribeUrl}" target="_blank" style="color: #f87171; text-decoration: underline; font-weight: 600;">
+                        Click here to Unsubscribe at any time
                       </a>
                     </p>
                   </div>
@@ -104,24 +141,17 @@ async function sendBreakingAlertEmail(user, article, categoryName) {
     </html>
   `;
 
-  const mailOptions = {
-    from: process.env.EMAIL_FROM || `"AI Newsroom Alert" <${process.env.SMTP_USER}>`,
+  return await dispatchEmail({
     to: user.email,
     subject: `🔴 BREAKING: ${article.title.slice(0, 75)}...`,
     html
-  };
-
-  await transporter.sendMail(mailOptions);
-  console.log(`🚨 Breaking alert sent to ${user.email}: ${article.title.slice(0, 40)}...`);
-  return true;
+  });
 }
 
 /**
  * 📅 Send Standard Daily Digest
  */
 async function sendDigestEmail(user, categorizedNews) {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
-
   const dateStr = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
@@ -212,16 +242,11 @@ async function sendDigestEmail(user, categorizedNews) {
     </html>
   `;
 
-  const mailOptions = {
-    from: process.env.EMAIL_FROM || `"AI Newsroom" <${process.env.SMTP_USER}>`,
+  return await dispatchEmail({
     to: user.email,
     subject: `⚡ Your AI News Briefing - ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
     html
-  };
-
-  await transporter.sendMail(mailOptions);
-  console.log(`✉️ Digest dispatched successfully to ${user.email}`);
-  return true;
+  });
 }
 
 module.exports = {

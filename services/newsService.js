@@ -14,163 +14,118 @@ const COUNTRY_LOCALES = {
   IN: { lang: 'hi', gl: 'IN', ceid: 'IN:hi', languageName: 'Hindi' },
   DE: { lang: 'de', gl: 'DE', ceid: 'DE:de', languageName: 'German' },
   FR: { lang: 'fr', gl: 'FR', ceid: 'FR:fr', languageName: 'French' },
-  ES: { lang: 'es', gl: 'ES', ceid: 'ES:es', languageName: 'Spanish' },
-  US: { lang: 'en-US', gl: 'US', ceid: 'US:en', languageName: 'English' },
-  GB: { lang: 'en-GB', gl: 'GB', ceid: 'GB:en', languageName: 'English' },
-  CA: { lang: 'en-CA', gl: 'CA', ceid: 'CA:en', languageName: 'English' }
+  EG: { lang: 'ar', gl: 'EG', ceid: 'EG:ar', languageName: 'Arabic' },
+  US: { lang: 'en', gl: 'US', ceid: 'US:en', languageName: 'English' },
+  GB: { lang: 'en', gl: 'GB', ceid: 'GB:en', languageName: 'English' }
 };
 
-const EDITORIAL_THEMES = {
-  JUSTICE: [
-    'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1453733190371-0a9bedd82893?auto=format&fit=crop&w=900&q=80'
+const CATEGORY_TOPICS = {
+  technology: 'TECHNOLOGY',
+  business: 'BUSINESS',
+  world: 'WORLD',
+  sports: 'SPORTS',
+  science: 'SCIENCE',
+  health: 'HEALTH'
+};
+
+const THEMATIC_IMAGES = {
+  justice: [
+    'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=800&q=80'
   ],
-  POLITICS: [
-    'https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=900&q=80'
+  politics: [
+    'https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=800&q=80'
   ],
-  BUSINESS: [
-    'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80'
+  business: [
+    'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80'
   ],
-  SPORTS: [
-    'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=80'
+  technology: [
+    'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80'
   ],
-  TECHNOLOGY: [
-    'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=900&q=80'
+  sports: [
+    'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=800&q=80'
   ],
-  GENERAL: [
-    'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1526470608268-f674ce90ebd4?auto=format&fit=crop&w=900&q=80'
+  general: [
+    'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?auto=format&fit=crop&w=800&q=80'
   ]
 };
 
-class NewsService {
-  pickBestPhotoForStory(title, index = 0) {
-    const text = (title || '').toLowerCase();
+function assignEditorialImage(title, category) {
+  const t = (title || '').toLowerCase();
+  if (t.includes('police') || t.includes('court') || t.includes('arrest') || t.includes('cid') || t.includes('jail') || t.includes('case')) {
+    return THEMATIC_IMAGES.justice[Math.floor(Math.random() * THEMATIC_IMAGES.justice.length)];
+  }
+  if (t.includes('election') || t.includes('minister') || t.includes('parliament') || t.includes('government') || t.includes('bnp') || t.includes('hasina')) {
+    return THEMATIC_IMAGES.politics[Math.floor(Math.random() * THEMATIC_IMAGES.politics.length)];
+  }
+  if (category === 'business' || t.includes('bank') || t.includes('market') || t.includes('stock') || t.includes('taka') || t.includes('dollar')) {
+    return THEMATIC_IMAGES.business[Math.floor(Math.random() * THEMATIC_IMAGES.business.length)];
+  }
+  if (category === 'technology' || t.includes('ai') || t.includes('chip') || t.includes('google') || t.includes('meta') || t.includes('apple')) {
+    return THEMATIC_IMAGES.technology[Math.floor(Math.random() * THEMATIC_IMAGES.technology.length)];
+  }
+  if (category === 'sports' || t.includes('cricket') || t.includes('football') || t.includes('match') || t.includes('fifa')) {
+    return THEMATIC_IMAGES.sports[Math.floor(Math.random() * THEMATIC_IMAGES.sports.length)];
+  }
+  return THEMATIC_IMAGES.general[Math.floor(Math.random() * THEMATIC_IMAGES.general.length)];
+}
 
-    if (
-      text.includes('আদালত') || text.includes('মামলা') || text.includes('সিআইডি') || text.includes('আইন') || text.includes('বিচার') ||
-      text.includes('عدالت') || text.includes('قانون') || text.includes('court') || text.includes('arrest')
-    ) {
-      return EDITORIAL_THEMES.JUSTICE[index % EDITORIAL_THEMES.JUSTICE.length];
-    }
+function getTimeAgo(date) {
+  if (!date) return 'Recently';
+  const diff = (Date.now() - new Date(date).getTime()) / 1000;
+  if (diff < 3600) return `${Math.max(1, Math.floor(diff / 60))}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
+}
 
-    if (
-      text.includes('হাসিনা') || text.includes('মন্ত্রী') || text.includes('সরকার') || text.includes('সংসদ') || text.includes('নির্বাচন') ||
-      text.includes('وزیر') || text.includes('حکومت') || text.includes('politics') || text.includes('president')
-    ) {
-      return EDITORIAL_THEMES.POLITICS[index % EDITORIAL_THEMES.POLITICS.length];
-    }
+async function fetchNews(countryCode = 'US', category = null) {
+  const cCode = (countryCode || 'US').toUpperCase();
+  const locale = COUNTRY_LOCALES[cCode] || COUNTRY_LOCALES.US;
 
-    if (
-      text.includes('টাকা') || text.includes('ব্যাংক') || text.includes('বাজার') || text.includes('পুঁজিবাজার') ||
-      text.includes('روپیہ') || text.includes('اقتصاد') || text.includes('market') || text.includes('bank')
-    ) {
-      return EDITORIAL_THEMES.BUSINESS[index % EDITORIAL_THEMES.BUSINESS.length];
-    }
-
-    if (text.includes('ক্রিকেট') || text.includes('ফুটবল') || text.includes('খেলা') || text.includes('cricket') || text.includes('match')) {
-      return EDITORIAL_THEMES.SPORTS[index % EDITORIAL_THEMES.SPORTS.length];
-    }
-
-    if (text.includes('প্রযুক্তি') || text.includes('এআই') || text.includes('tech') || text.includes('ai') || text.includes('space')) {
-      return EDITORIAL_THEMES.TECHNOLOGY[index % EDITORIAL_THEMES.TECHNOLOGY.length];
-    }
-
-    return EDITORIAL_THEMES.GENERAL[index % EDITORIAL_THEMES.GENERAL.length];
+  let rssUrl;
+  if (category && CATEGORY_TOPICS[category.toLowerCase()]) {
+    const topic = CATEGORY_TOPICS[category.toLowerCase()];
+    rssUrl = `https://news.google.com/rss/headlines/section/topic/${topic}?hl=${locale.lang}&gl=${locale.gl}&ceid=${locale.ceid}`;
+  } else {
+    rssUrl = `https://news.google.com/rss?hl=${locale.lang}&gl=${locale.gl}&ceid=${locale.ceid}`;
   }
 
-  // Calculate relative time (e.g., "14 mins ago", "2 hours ago")
-  getTimeAgo(dateString) {
-    const now = new Date();
-    const past = new Date(dateString);
-    const diffMs = now - past;
-    const diffMins = Math.floor(diffMs / (1000 * 60));
-    const diffHours = Math.floor(diffMins / 60);
+  try {
+    const feed = await parser.parseURL(rssUrl);
+    return (feed.items || []).slice(0, 20).map((item, idx) => {
+      const pubDate = item.pubDate ? new Date(item.pubDate) : new Date();
+      const ageHours = (Date.now() - pubDate.getTime()) / (1000 * 60 * 60);
+      const isBreaking = ageHours <= 4 && idx < 5;
 
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    return past.toLocaleDateString();
-  }
+      const parts = (item.title || '').split(' - ');
+      const cleanTitle = parts.length > 1 ? parts.slice(0, -1).join(' - ') : item.title;
+      const source = parts.length > 1 ? parts[parts.length - 1] : (feed.title || 'News Wire');
 
-  async fetchNews({ category = 'TOP', country = 'US', search = '' }) {
-    try {
-      const countryCode = (country || 'US').toUpperCase();
-      const locale = COUNTRY_LOCALES[countryCode] || COUNTRY_LOCALES.US;
-      let url = '';
-
-      if (search && search.trim() !== '') {
-        const query = encodeURIComponent(search.trim());
-        url = `https://news.google.com/rss/search?q=${query}&hl=${locale.lang}&gl=${locale.gl}&ceid=${locale.ceid}`;
-      } else if (category && category.toUpperCase() !== 'TOP') {
-        url = `https://news.google.com/rss/headlines/section/topic/${category.toUpperCase()}?hl=${locale.lang}&gl=${locale.gl}&ceid=${locale.ceid}`;
-      } else {
-        // TOP category pulls the real-time breaking live headlines
-        url = `https://news.google.com/rss?hl=${locale.lang}&gl=${locale.gl}&ceid=${locale.ceid}`;
-      }
-
-      const feed = await parser.parseURL(url);
-      let items = feed.items || [];
-
-      // Sort by latest publication date first (Breaking freshness)
-      items.sort((a, b) => new Date(b.pubDate || 0) - new Date(a.pubDate || 0));
-
-      // Limit to top 15 hot stories
-      items = items.slice(0, 15);
-
-      const articles = items.map((item, index) => {
-        const titleParts = (item.title || '').split(' - ');
-        let source = item.source || 'News Wire';
-        if (titleParts.length > 1) source = titleParts.pop();
-        if (typeof source === 'object') source = source._ || 'Verified Press';
-
-        const cleanTitle = titleParts.join(' - ').trim() || item.title;
-        const photo = this.pickBestPhotoForStory(cleanTitle, index);
-
-        const cleanSnippet = (item.contentSnippet || item.content || cleanTitle)
-          .replace(/<[^>]+>/g, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        // Hot & Breaking priority tag
-        const isBreaking = index < 3;
-        const badgeLabel = isBreaking ? '🔴 BREAKING' : '🔥 HOT';
-
-        return {
-          id: `news-${Date.now()}-${index}`,
-          title: cleanTitle,
-          link: item.link,
-          pubDate: item.pubDate || new Date().toISOString(),
-          timeAgo: this.getTimeAgo(item.pubDate),
-          source: source,
-          snippet: cleanSnippet.length > 150 ? `${cleanSnippet.slice(0, 150)}...` : cleanSnippet,
-          category: badgeLabel,
-          country: countryCode,
-          languageName: locale.languageName,
-          image: photo,
-          isBreaking: isBreaking
-        };
-      });
-
-      return articles;
-    } catch (error) {
-      console.error('Error fetching RSS:', error.message);
-      return [];
-    }
+      return {
+        id: item.guid || item.link || String(idx),
+        title: cleanTitle,
+        source: source.trim(),
+        link: item.link,
+        pubDate: item.pubDate,
+        timeAgo: getTimeAgo(item.pubDate),
+        snippet: item.contentSnippet || item.content || cleanTitle,
+        imageUrl: assignEditorialImage(cleanTitle, category),
+        isBreaking,
+        language: locale.lang
+      };
+    });
+  } catch (err) {
+    console.error(`RSS Fetch Error (${cCode}/${category}):`, err.message);
+    return [];
   }
 }
 
-module.exports = new NewsService();
+module.exports = {
+  fetchNews,
+  getTopNews: fetchNews
+};

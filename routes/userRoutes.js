@@ -5,10 +5,6 @@ const newsService = require('../services/newsService');
 const aiService = require('../services/aiService');
 const emailService = require('../services/emailService');
 
-/**
- * POST /api/users/subscribe
- * Register subscriber for continuous breaking news and daily digests
- */
 router.post('/subscribe', async (req, res) => {
   const { name, email, country, categories } = req.body;
 
@@ -24,7 +20,6 @@ router.post('/subscribe', async (req, res) => {
   const subscriberName = name || 'Reader';
 
   try {
-    // 1. Save subscriber in database immediately
     await db.saveUser({
       name: subscriberName,
       email: email.trim().toLowerCase(),
@@ -32,21 +27,19 @@ router.post('/subscribe', async (req, res) => {
       categories: chosenCategories
     });
 
-    // 2. Respond to the website in 0.5s! (No waiting / no timeout)
     res.json({
       success: true,
-      message: 'Subscribed successfully! You will receive continuous breaking alerts and digests.'
+      message: 'Subscribed successfully! Your personalized briefing is on its way.'
     });
 
-    // 3. Send welcome briefing in background
     (async () => {
       try {
-        console.log(`📬 Preparing initial briefing for ${email}...`);
+        console.log(`📬 Preparing welcome briefing for ${email}...`);
         const categorizedNews = {};
 
         for (const cat of chosenCategories.slice(0, 3)) {
           const items = await newsService.getTopNews(subscriberCountry, cat);
-          const topItems = items.slice(0, 2);
+          const topItems = (items || []).slice(0, 2);
 
           for (const item of topItems) {
             try {
@@ -59,34 +52,30 @@ router.post('/subscribe', async (req, res) => {
         }
 
         await emailService.sendDigestEmail(
-          { name: subscriberName, email, country: subscriberCountry, categories: chosenCategories },
+          { name: subscriberName, email: email.trim(), country: subscriberCountry, categories: chosenCategories },
           categorizedNews
         );
       } catch (bgError) {
-        console.error('Background welcome digest note:', bgError.message);
+        console.error('Background welcome digest error:', bgError.message);
       }
     })();
 
   } catch (err) {
     console.error('Subscription DB error:', err.message);
-    res.status(500).json({ error: 'Failed to save subscription. Please try again.' });
+    res.status(500).json({ error: 'Failed to save subscription.' });
   }
 });
 
-/**
- * GET /api/users/unsubscribe?email=...
- * 1-Click Unsubscribe from all alerts
- */
 router.get('/unsubscribe', async (req, res) => {
   const { email } = req.query;
 
   if (!email) {
-    return res.status(400).send('Email parameter is missing.');
+    return res.status(400).send('Email parameter missing.');
   }
 
   try {
     await db.removeUser(email);
-    console.log(`👋 User successfully unsubscribed: ${email}`);
+    console.log(`👋 User unsubscribed: ${email}`);
 
     res.send(`
       <!DOCTYPE html>
@@ -139,7 +128,7 @@ router.get('/unsubscribe', async (req, res) => {
         <div class="card">
           <div class="icon">👋</div>
           <h1>You Have Been Unsubscribed</h1>
-          <p>The email address <span class="email-tag">${email}</span> has been permanently removed from our active alerts and digests. You will no longer receive emails from us.</p>
+          <p>The email address <span class="email-tag">${email}</span> has been permanently removed from our active alerts and digests. You will no longer receive any emails from us.</p>
           <a href="/" class="btn">Return to Newsroom</a>
         </div>
       </body>
@@ -147,7 +136,7 @@ router.get('/unsubscribe', async (req, res) => {
     `);
   } catch (err) {
     console.error('Unsubscribe error:', err.message);
-    res.status(500).send('Failed to unsubscribe. Please contact support.');
+    res.status(500).send('Failed to unsubscribe.');
   }
 });
 
